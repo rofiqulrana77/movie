@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Store - Clone</title>
+    <style>
+        /* --- General Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ============================================ */
+        /* HEADER */
+        /* ============================================ */
+        .site-header {
+            background-color: #111;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            box-shadow: 0 2px 5px rgba(229,57,53,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #222;
+        }
+
+        .menu-btn {
+            background: none;
+            border: 2px solid #e53935;
+            color: #e53935;
+            font-size: 22px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .menu-btn:hover {
+            background: #e53935;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #fff;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .logo-icon {
+            background: #e53935;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transform: rotate(-6deg);
+            box-shadow: 0 3px 6px rgba(229,57,53,0.35);
+        }
+        .logo-text span {
+            color: #e53935;
+            font-style: italic;
+        }
+
+        .search-toggle-btn {
+            background: #e53935;
+            border: none;
+            color: white;
+            font-size: 20px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .search-toggle-btn:hover {
+            background: #c62828;
+            transform: scale(1.05);
+        }
+
+        .icon-svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Search Bar */
+        .search-bar-container {
+            background: #111;
+            padding: 0 15px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            border-bottom: 2px solid #e53935;
+        }
+
+        .search-bar-container.active {
+            max-height: 80px;
+            padding: 15px;
+        }
+
+        .search-form {
+            display: flex;
+            height: 40px;
+        }
+
+        .search-form input {
+            flex-grow: 1;
+            padding: 0 15px;
+            border: 2px solid #e53935;
+            border-right: none;
+            outline: none;
+            font-size: 15px;
+            border-radius: 4px 0 0 4px;
+            background: #222;
+            color: white;
+        }
+        .search-form input::placeholder { color: #888; }
+
+        .search-form button {
+            background: #e53935;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 0 4px 4px 0;
+            transition: 0.2s;
+        }
+        .search-form button:hover { background: #c62828; }
+
+        /* --- 18+ Toggle Bar & Marquee --- */
+        .filter-bar {
+            background-color: #151515;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+            font-size: 14px;
+            font-weight: bold;
+            color: #eee;
+            overflow: hidden;
+        }
+
+        .marquee-container {
+            flex-grow: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            margin-right: 15px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee-scroll 12s linear infinite;
+            color: #ff4d4d;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes marquee-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .dark-ui {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            background: #151515;
+            padding-left: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #444;
+            transition: .4s;
+            border-radius: 22px;
+        }
+        .switch .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 16px; width: 16px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        .switch input:checked + .slider-toggle { background-color: #e53935; }
+        .switch input:checked + .slider-toggle:before { transform: translateX(18px); }
+
+        /* --- Sidebar Menu --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 250px;
+            height: 100%;
+            background-color: #111;
+            color: #fff;
+            z-index: 1000;
+            transition: 0.3s;
+            padding-top: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+        }
+
+        .sidebar.active { left: 0; }
+
+        .sidebar a {
+            display: block;
+            padding: 15px 20px;
+            color: #ccc;
+            text-decoration: none;
+            font-size: 16px;
+            border-bottom: 1px solid #222;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover { background-color: #222; color: #e53935; }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 999;
+            display: none;
+        }
+        .overlay.active { display: block; }
+
+        /* ============================================ */
+        /* BANNER SLIDER */
+        /* ============================================ */
+        .banner-slider {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .slider-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+        }
+
+        .slide {
+            min-width: 100%;
+            position: relative;
+            aspect-ratio: 16/9;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(0,0,0,0.85) 0%,
+                rgba(0,0,0,0.4) 25%,
+                transparent 60%
+            );
+            pointer-events: none;
+        }
+
+        .slide-latest-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: #e53935;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .slide-badge-18 {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: red;
+            color: white;
+            padding: 4px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .slide-title {
+            position: absolute;
+            bottom: 18px;
+            left: 16px;
+            right: 16px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+            z-index: 5;
+        }
+
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: rgba(255,255,255,0.7);
+            border: none;
+            font-size: 40px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease, transform 0.2s ease;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            padding: 10px;
+        }
+
+        .slider-arrow:hover {
+            color: #fff;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .slider-arrow.prev { left: 5px; }
+        .slider-arrow.next { right: 5px; }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .slider-dots .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .slider-dots .dot.active {
+            background: #e53935;
+            width: 20px;
+            border-radius: 4px;
+        }
+
+        /* ============================================ */
+        /* SECTION HEADER */
+        /* ============================================ */
+        .section-header {
+            background-color: #1a1a1a;
+            color: #e53935;
+            padding: 12px 15px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 10px;
+            border-radius: 4px;
+            border-left: 4px solid #e53935;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* --- Movie Grid & Cards --- */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 0 10px;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+
+        .movie-card {
+            background-color: #111;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            cursor: pointer;
+            aspect-ratio: 2/3;
+            border: 1px solid #222;
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-content {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 30px 8px 8px 8px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 60%, transparent 100%);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .card-content h3 {
+            font-size: 13px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black, 0 0 5px black;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .badge-18 {
+            position: absolute;
+            top: 8px; left: 8px;
+            background-color: #ff0000;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 900;
+            z-index: 10;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            border: 1px solid #fff;
+        }
+
+        .badge-new {
+            position: absolute;
+            top: 8px; right: 8px;
+            background-color: #e53935;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        /* ============================================ */
+        /* PAGINATION STYLES */
+        /* ============================================ */
+        .pagination-container {
+            padding: 20px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #111;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pagination button, .pagination .dots {
+            background: #111;
+            color: #ccc;
+            border: none;
+            border-right: 1px solid #333;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 40px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .pagination button:last-child { border-right: none; }
+        .pagination button:hover:not(:disabled) { background: #222; color: #e53935; }
+        .pagination button.active { background: #e53935; color: white; }
+        .pagination .dots { color: #666; cursor: default; }
+        .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* ============================================ */
+        /* CATEGORY SECTION */
+        /* ============================================ */
+        .category-section {
+            max-width: 800px;
+            margin: 25px auto 10px auto;
+            padding: 0 10px;
+            background-color: transparent;
+        }
+
+        .category-title {
+            color: #e53935;
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #333;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+
+        .cat-btn {
+            background: #111;
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cat-btn:hover {
+            background: #e53935;
+            border-color: #e53935;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* ============================================ */
+        /* FOOTER SECTION */
+        /* ============================================ */
+        .site-footer {
+            background-color: #0a0a0a;
+            color: #888;
+            padding: 25px 15px;
+            margin-top: 30px;
+            text-align: center;
+            border-top: 4px solid #e53935;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .footer-links a {
+            color: #888;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #e53935;
+        }
+
+        .footer-copyright {
+            margin-bottom: 15px;
+            font-size: 15px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* ============================================ */
+        /* FULL PAGE DETAILS VIEW */
+        /* ============================================ */
+        .page-view {
+            display: none;
+            background: #0a0a0a;
+            color: white;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .page-view.active { display: block; }
+
+        .page-content-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 40px;
+        }
+
+        .page-hero {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+        }
+        .page-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .page-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #0a0a0a 0%, rgba(10,10,10,0.8) 40%, transparent 100%);
+        }
+
+        .page-body {
+            padding: 0 15px;
+            margin-top: -60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-title {
+            font-size: 22px;
+            color: #fff;
+            margin-bottom: 12px;
+            line-height: 1.3;
+            text-shadow: 0 2px 5px black;
+        }
+
+        .details-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .meta-badge {
+            background: #111;
+            color: #ddd;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #333;
+        }
+
+        .details-section-title {
+            font-size: 15px;
+            color: #e53935;
+            font-weight: 800;
+            margin: 25px 0 12px 0;
+            text-transform: uppercase;
+            border-bottom: 2px solid #222;
+            padding-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .screenshot-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .screenshot-item {
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 16/9;
+            border: 1px solid #222;
+            position: relative;
+            background: #000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .screenshot-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .screenshot-item:hover img {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+
+        .quality-btn {
+            display: flex;
+            justify-content: space-between;
+            background: #111;
+            color: white;
+            padding: 14px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border: 1px solid #333;
+            transition: 0.2s;
+        }
+
+        .quality-btn:hover { background: #e53935; border-color: #e53935; transform: translateX(4px); }
+        .quality-btn .size { font-size: 12px; color: #aaa; }
+        .quality-btn:hover .size { color: #fff; }
+
+        .modal-cat-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .modal-cat-btn {
+            background: #111;
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-cat-btn:hover, .modal-cat-btn.active-cat {
+            background: #e53935;
+            border-color: #e53935;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .image-viewer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-viewer.active { display: flex; }
+        .image-viewer img { max-width: 100%; max-height: 90vh; object-fit: contain; }
+        .image-viewer-close {
+            position: absolute; top: 20px; right: 20px;
+            background: #e53935; color: white; border: none;
+            width: 45px; height: 45px; border-radius: 50%;
+            font-size: 24px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Responsive */
+        @media (min-width: 640px) {
+            .movie-grid { grid-template-columns: repeat(3, 1fr); }
+            .card-content h3 { font-size: 14px; }
+            .slide-title { font-size: 22px; bottom: 24px; left: 24px; right: 24px; }
+            .logo { font-size: 24px; }
+            .logo-icon { width: 36px; height: 36px; font-size: 20px; }
+            .page-hero { height: 400px; }
+            .page-title { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!-- 1. HEADER (Sticky) -->
+    <!-- ============================================ -->
+    <header class="site-header" id="mainHeader">
+        <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">
+            <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="logo" onclick="goHome()">
+            <div class="logo-icon">🎬</div>
+            <div class="logo-text">DESIRE<span>MOVIES</span></div>
+        </div>
+        <button class="search-toggle-btn" onclick="toggleSearchBar()" aria-label="Search">
+            <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-bar-container" id="searchBarContainer">
+        <div class="search-form">
+            <input type="text" id="searchInput" placeholder="Search movies..." onkeydown="handleSearchKey(event)">
+            <button onclick="onSearch(event)">Search</button>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- 2. 18+ FILTER BAR & MARQUEE -->
+    <!-- ============================================ -->
+    <div class="filter-bar">
+        <div class="marquee-container">
+            <div class="marquee-text">
+                ⚠️ 18+ সকল কনটেন্ট দেখতে চাইলে Filter 18+ বাটনে কিলিক করে অন করো আর না দেখতে চাইলে অফ করো ⚠️
+            </div>
+        </div>
+        
+        <div class="dark-ui">
+            <span>Filter 18+</span>
+            <label class="switch">
+                <input type="checkbox" id="filter18Toggle" onchange="toggleFilter()">
+                <span class="slider-toggle"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <button class="close-btn" onclick="toggleMenu()">×</button>
+        <br><br>
+        <a href="#" onclick="toggleMenu(); goHome(); return false;">Home</a>
+        <a href="#" onclick="toggleMenu(); filterByCategory('Action'); return false;">Action</a>
+        <a href="#" onclick="toggleMenu(); filterByCategory('Horror'); return false;">Horror</a>
+        <a href="#" onclick="toggleMenu(); filterByCategory('Comedy'); return false;">Comedy</a>
+        <a href="#" onclick="toggleMenu(); filterByCategory('Thriller'); return false;">Thriller</a>
+        <a href="#">How to Download</a>
+        <a href="#">Contact Us</a>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- 3. MAIN PAGE CONTENT (Home) -->
+    <!-- ============================================ -->
+    <div id="mainPageContent">
+        <div class="banner-slider" id="bannerSlider">
+            <div class="slider-track" id="sliderTrack"></div>
+            <button class="slider-arrow prev" onclick="prevSlide()">‹</button>
+            <button class="slider-arrow next" onclick="nextSlide()">›</button>
+            <div class="slider-dots" id="sliderDots"></div>
+        </div>
+
+        <div class="section-header" id="sectionHeader">
+            <span>🎬</span> All Movies
+        </div>
+        <div class="movie-grid" id="allMovieGrid"></div>
+        
+        <div class="pagination-container" id="paginationContainer">
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="category-section" id="categorySection">
+            <div class="category-title">
+                <span>📁</span> Categories
+            </div>
+            <div class="category-buttons" id="categoryButtons"></div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- 4. FULL PAGE MOVIE DETAILS VIEW -->
+    <!-- ============================================ -->
+    <div class="page-view" id="movieDetailsPage">
+        <div class="page-content-wrapper">
+            <div class="page-hero">
+                <img id="detailsHeroImg" src="" alt="Hero">
+            </div>
+            <div class="page-body">
+                <h2 class="page-title" id="detailsTitle"></h2>
+                <div class="details-meta" id="detailsMeta"></div>
+
+                <div class="details-section-title">📸 Screenshots</div>
+                <div class="screenshot-gallery" id="detailsScreenshots"></div>
+
+                <div class="details-section-title">📥 Download Links</div>
+                <div class="quality-list" id="detailsQualities"></div>
+
+                <div class="details-section-title">📂 Categories</div>
+                <div class="modal-cat-buttons" id="detailsCategories"></div>
+            </div>
+        </div>
+        
+        <footer class="site-footer">
+            <div class="footer-copyright">
+                2026 © DesireMovies.io All Rights Reserved.
+            </div>
+            <div class="footer-links">
+                <a href="#">How to Download Movies</a>
+                <a href="#">DMCA</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Disclaimer</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- 5. MAIN FOOTER (Home) -->
+    <!-- ============================================ -->
+    <footer class="site-footer" id="mainFooter">
+        <div class="footer-copyright">
+            2026 © DesireMovies.io All Rights Reserved.
+        </div>
+        <div class="footer-links">
+            <a href="#">How to Download Movies</a>
+            <a href="#">DMCA</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Disclaimer</a>
+            <a href="#">Contact Us</a>
+        </div>
+    </footer>
+
+    <!-- Image Viewer -->
+    <div class="image-viewer" id="imageViewer">
+        <button class="image-viewer-close" onclick="closeImageViewer()">×</button>
+        <img id="viewerImage" src="" alt="Screenshot">
+    </div>
+
+    <!-- Firebase Realtime Database SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script>
+        // ============================================================
+        // 1. FIREBASE REALTIME DATABASE CONFIG
+        // ============================================================
+        const FIREBASE_CONFIG = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const DEFAULT_CATEGORIES = ["Action", "Horror", "Comedy", "Thriller", "Sci-Fi", "Romance", "Crime", "Fantasy", "Drama"];
+
+        const FALLBACK_MOVIES = [
+            { id: 1, title: "Jailer 2 2026 Hindi - Tamil Dual Audio [WEB DL]", category: "Action", image: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80", is18Plus: false, isLatest: true, year: "2026", language: "Dual Audio", quality: "WEB-DL", rating: "8.5", screenshots: ["https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"], qualities: [ { label: "480P", size: "400MB", url: "#" }, { label: "720P", size: "1.1GB", url: "#" }, { label: "1080P", size: "2.5GB", url: "#" } ] }
+        ];
+
+        let movies = [...FALLBACK_MOVIES];
+        let categories = [...DEFAULT_CATEGORIES];
+        let db = null;
+
+        function initFirebaseDatabase() {
+            try {
+                if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === "YOUR_API_KEY") {
+                    return;
+                }
+                firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.database();
+
+                db.ref("movies").on("value", (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        movies = Object.values(data).sort((a, b) => (b.id || 0) - (a.id || 0));
+                    } else {
+                        movies = [];
+                    }
+                    initBannerSlider();
+                    renderMovies();
+                });
+
+                db.ref("categories").on("value", (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        const list = Object.values(data)
+                            .map(item => (typeof item === "string" ? item : item?.name))
+                            .filter(Boolean);
+                        if (list.length) {
+                            categories = [...new Set(list)];
+                        }
+                    } else {
+                        categories = [...DEFAULT_CATEGORIES];
+                    }
+                    renderCategories();
+                });
+            } catch (err) {
+                console.error("Firebase init error:", err);
+            }
+        }
+
+        // ============================================================
+        // 2. PAGINATION & SLIDER STATE
+        // ============================================================
+        const MOVIES_PER_PAGE = 12;
+        let currentPage = 1;
+        let show18Plus = false;
+        let currentSlide = 0;
+        let sliderMovies = [];
+        let autoSlideTimer = null;
+
+        function initBannerSlider() {
+            let latestList = movies.filter(m => m.isLatest);
+            if (!show18Plus) latestList = latestList.filter(m => !m.is18Plus);
+            sliderMovies = latestList.slice(0, 6);
+
+            const track = document.getElementById('sliderTrack');
+            const dotsContainer = document.getElementById('sliderDots');
+            track.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            if (sliderMovies.length === 0) {
+                track.innerHTML = '<div style="color:#fff; text-align:center; padding:40px; width:100%;">No latest movies available.</div>';
+                return;
+            }
+
+            sliderMovies.forEach((movie, idx) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.onclick = () => openDetails(movie.id);
+                slide.innerHTML = `
+                    <img src="${movie.image}" alt="${movie.title}">
+                    <div class="slide-latest-badge">New</div>
+                    ${movie.is18Plus ? '<div class="slide-badge-18">18+</div>' : ''}
+                    <h3 class="slide-title">${movie.title}</h3>
+                `;
+                track.appendChild(slide);
+
+                const dot = document.createElement('span');
+                dot.className = 'dot' + (idx === 0 ? ' active' : '');
+                dot.onclick = (e) => { e.stopPropagation(); goToSlide(idx); };
+                dotsContainer.appendChild(dot);
+            });
+
+            currentSlide = 0;
+            updateSlider();
+            startAutoSlide();
+        }
+
+        function updateSlider() {
+            const track = document.getElementById('sliderTrack');
+            if (!track || sliderMovies.length === 0) return;
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll('.slider-dots .dot').forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentSlide);
+            });
+        }
+
+        function goToSlide(idx) {
+            const total = sliderMovies.length;
+            if (total === 0) return;
+            currentSlide = (idx + total) % total;
+            updateSlider();
+            resetAutoSlide();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        function startAutoSlide() {
+            if (autoSlideTimer) clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => {
+                if (sliderMovies.length > 1) nextSlide();
+            }, 4500);
+        }
+
+        function resetAutoSlide() { startAutoSlide(); }
+
+        // ============================================================
+        // 3. SEARCH, SIDEBAR & 18+ FILTER
+        // ============================================================
+        function toggleSearchBar() {
+            const searchBar = document.getElementById('searchBarContainer');
+            searchBar.classList.toggle('active');
+            if (searchBar.classList.contains('active')) {
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        function handleSearchKey(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                onSearch(event);
+            }
+        }
+
+        function onSearch(event) {
+            if (event) event.preventDefault();
+            const searchText = document.getElementById('searchInput').value.trim();
+
+            closeDetails();
+            document.getElementById('mainPageContent').style.display = 'block';
+            document.getElementById('mainFooter').style.display = 'block';
+
+            const bannerSlider = document.getElementById('bannerSlider');
+            const sectionHeader = document.getElementById('sectionHeader');
+
+            if (searchText !== '') {
+                bannerSlider.style.display = 'none';
+                sectionHeader.innerHTML = `<span>🔍</span> Search Results for "${searchText}"`;
+            } else {
+                bannerSlider.style.display = 'block';
+                sectionHeader.innerHTML = `<span>🎬</span> All Movies`;
+            }
+
+            document.getElementById('searchBarContainer').classList.remove('active');
+            currentPage = 1;
+            renderMovies();
+            document.getElementById('sectionHeader').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function goHome() {
+            closeDetails();
+            document.getElementById('searchInput').value = '';
+            document.getElementById('bannerSlider').style.display = 'block';
+            document.getElementById('sectionHeader').innerHTML = `<span>🎬</span> All Movies`;
+            currentPage = 1;
+            renderMovies();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleFilter() {
+            show18Plus = document.getElementById('filter18Toggle').checked;
+            currentPage = 1;
+            renderMovies();
+            initBannerSlider();
+        }
+
+        // ============================================================
+        // 4. RENDER MOVIES & PAGINATION
+        // ============================================================
+        function renderMovies() {
+            const allGrid = document.getElementById('allMovieGrid');
+            const paginationEl = document.getElementById('pagination');
+            const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            allGrid.innerHTML = '';
+
+            const filteredMovies = movies.filter(movie => {
+                const matchesSearch = (movie.title || '').toLowerCase().includes(searchText) ||
+                                      (movie.category || '').toLowerCase().includes(searchText);
+                if (!show18Plus && movie.is18Plus) return false;
+                return matchesSearch;
+            });
+
+            if (filteredMovies.length === 0) {
+                allGrid.innerHTML = '<p style="text-align:center; color:#888; grid-column: 1/-1; padding:20px;">No movies found!</p>';
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            const totalPages = Math.ceil(filteredMovies.length / MOVIES_PER_PAGE);
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * MOVIES_PER_PAGE;
+            const pageMovies = filteredMovies.slice(startIndex, startIndex + MOVIES_PER_PAGE);
+
+            pageMovies.forEach(movie => {
+                allGrid.innerHTML += createMovieCard(movie);
+            });
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const paginationEl = document.getElementById('pagination');
+            paginationEl.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const prevBtn = document.createElement('button');
+            prevBtn.innerHTML = '« Prev';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => goToPage(currentPage - 1);
+            paginationEl.appendChild(prevBtn);
+
+            for (let p = 1; p <= totalPages; p++) {
+                const btn = document.createElement('button');
+                btn.innerText = p;
+                if (p === currentPage) btn.classList.add('active');
+                btn.onclick = () => goToPage(p);
+                paginationEl.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.innerHTML = 'Next »';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => goToPage(currentPage + 1);
+            paginationEl.appendChild(nextBtn);
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderMovies();
+            document.querySelector('.section-header').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function createMovieCard(movie) {
+            return `
+                <div class="movie-card" onclick="openDetails(${movie.id})">
+                    ${movie.is18Plus ? '<div class="badge-18">18+</div>' : ''}
+                    ${movie.isLatest ? '<div class="badge-new">NEW</div>' : ''}
+                    <img src="${movie.image}" alt="${movie.title}">
+                    <div class="card-content">
+                        <h3>${movie.title}</h3>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 5. CATEGORIES & DETAILS VIEW
+        // ============================================================
+        function renderCategories() {
+            const container = document.getElementById('categoryButtons');
+            container.innerHTML = '';
+
+            categories.forEach(catName => {
+                const btn = document.createElement('button');
+                btn.className = 'cat-btn';
+                btn.onclick = () => filterByCategory(catName);
+                btn.innerHTML = `<span>${catName}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        function filterByCategory(categoryName) {
+            closeDetails();
+            document.getElementById('mainPageContent').style.display = 'block';
+            document.getElementById('mainFooter').style.display = 'block';
+
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = categoryName;
+            currentPage = 1;
+
+            document.getElementById('bannerSlider').style.display = 'none';
+            document.getElementById('sectionHeader').innerHTML = `<span>🔍</span> Category: "${categoryName}"`;
+            document.getElementById('searchBarContainer').classList.remove('active');
+
+            renderMovies();
+            document.querySelector('.section-header').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function openDetails(movieId) {
+            const movie = movies.find(m => m.id === movieId);
+            if (!movie) return;
+
+            document.getElementById('mainPageContent').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+
+            const page = document.getElementById('movieDetailsPage');
+            document.getElementById('detailsHeroImg').src = movie.image;
+            document.getElementById('detailsTitle').textContent = movie.title;
+
+            document.getElementById('detailsMeta').innerHTML = `
+                <span class="meta-badge">⭐ ${movie.rating || "N/A"}</span>
+                <span class="meta-badge">📅 ${movie.year || "2026"}</span>
+                <span class="meta-badge">🌐 ${movie.language || "Hindi"}</span>
+                <span class="meta-badge">🎬 ${movie.quality || "WEB-DL"}</span>
+                <span class="meta-badge" style="background:#1a1a1a; border-color:#333;">📂 ${movie.category}</span>
+                ${movie.is18Plus ? '<span class="meta-badge" style="background:red; border-color:red;">🔞 18+</span>' : ''}
+            `;
+
+            const shots = Array.isArray(movie.screenshots) ? movie.screenshots : [];
+            document.getElementById('detailsScreenshots').innerHTML = shots.length
+                ? shots.map((shot, idx) => `
+                    <div class="screenshot-item" onclick="openImageViewer('${shot}')">
+                        <img src="${shot}" alt="Screenshot ${idx + 1}">
+                    </div>
+                `).join('')
+                : '<p style="color:#888; font-size:13px;">No screenshots available.</p>';
+
+            const quals = Array.isArray(movie.qualities) ? movie.qualities : [];
+            document.getElementById('detailsQualities').innerHTML = quals.map(q => {
+                const hasRealUrl = q.url && q.url !== "#";
+                return `
+                    <a href="${hasRealUrl ? q.url : '#'}" ${hasRealUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="quality-btn"
+                       onclick="${hasRealUrl ? '' : `event.preventDefault(); alert('Download ${q.label} - ${q.size}');`}">
+                        <span>📥 Download ${q.label}</span>
+                        <span class="size">${q.size}</span>
+                    </a>
+                `;
+            }).join('');
+
+            document.getElementById('detailsCategories').innerHTML = categories.map(cat => `
+                <button class="modal-cat-btn ${movie.category === cat ? 'active-cat' : ''}" onclick="filterByCategory('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+
+            page.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeDetails() {
+            document.getElementById('movieDetailsPage').classList.remove('active');
+            document.getElementById('mainPageContent').style.display = 'block';
+            document.getElementById('mainFooter').style.display = 'block';
+        }
+
+        function openImageViewer(imageSrc) {
+            document.getElementById('viewerImage').src = imageSrc;
+            document.getElementById('imageViewer').classList.add('active');
+        }
+
+        function closeImageViewer() {
+            document.getElementById('imageViewer').classList.remove('active');
+        }
+
+        document.getElementById('imageViewer').addEventListener('click', function(e) {
+            if (e.target === this) closeImageViewer();
+        });
+
+        // Touch swipe support
+        (function() {
+            const slider = document.getElementById('bannerSlider');
+            let touchStartX = 0, touchEndX = 0;
+            slider.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            slider.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) nextSlide();
+                    else prevSlide();
+                }
+            }, { passive: true });
+        })();
+
+        // ============================================================
+        // 6. INIT
+        // ============================================================
+        window.onload = function() {
+            renderCategories();
+            initBannerSlider();
+            renderMovies();
+            initFirebaseDatabase();
+        };
+    </script>
+</body>
+</html>
