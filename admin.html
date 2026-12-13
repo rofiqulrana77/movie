@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Movie Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        /* --- Login Screen --- */
+        .login-wrapper {
+            max-width: 400px;
+            margin: 60px auto;
+            background: #121212;
+            border: 1px solid #2b2b2b;
+            border-top: 3px solid #e53935;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+        }
+
+        .login-wrapper h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .login-wrapper p {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 18px;
+        }
+
+        /* --- Dashboard Container --- */
+        .container {
+            display: none;
+            max-width: 940px;
+            margin: 0 auto 40px auto;
+            background: #121212;
+            border: 1px solid #282828;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        .top-bar {
+            background: #181818;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e53935;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .top-bar h1 {
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #1f2937;
+            color: #9ca3af;
+            border: 1px solid #374151;
+        }
+
+        .status-badge.online {
+            background: #132a1c;
+            color: #4ade80;
+            border-color: #22c55e;
+        }
+
+        .tabs {
+            display: flex;
+            background: #161616;
+            border-bottom: 1px solid #262626;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #bbb;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: #1f1f1f;
+            border-bottom-color: #e53935;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            color: #ccc;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: #1c1c1c;
+            border: 1px solid #363636;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #e53935;
+        }
+
+        .quality-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .quality-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .btn-primary {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary:hover {
+            background: #c62828;
+        }
+
+        .btn-secondary {
+            background: #252525;
+            color: #eee;
+            border: 1px solid #444;
+            padding: 9px 14px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-secondary:hover {
+            background: #333;
+        }
+
+        .btn-danger {
+            background: #8e1b1b;
+            color: #fff;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+
+        .movie-list,
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .movie-item,
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #181818;
+            border: 1px solid #2a2a2a;
+            padding: 10px 12px;
+            border-radius: 6px;
+            flex-wrap: wrap;
+        }
+
+        .movie-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .movie-info img {
+            width: 44px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 10px 0 16px 0;
+        }
+
+        .checkbox-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================ -->
+    <!-- LOGIN SCREEN -->
+    <!-- ============================================================ -->
+    <div class="login-wrapper" id="loginScreen">
+        <h2>🔐 Admin Login</h2>
+        <p>Firebase Authentication ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Admin Email</label>
+                <input type="email" id="loginEmail" required placeholder="admin@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Login</button>
+            <div class="error-msg" id="loginError"></div>
+        </form>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ADMIN DASHBOARD -->
+    <!-- ============================================================ -->
+    <div class="container" id="adminDashboard">
+        <div class="top-bar">
+            <h1>⚙️ Movie Store Admin Panel</h1>
+            <div class="header-actions">
+                <span class="status-badge" id="dbStatus">Connecting DB...</span>
+                <a href="index.html" style="color:#e53935; text-decoration:none; font-size:13px; font-weight:700;">← View Site</a>
+                <button type="button" class="btn-secondary" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('listTab', this)">🎬 All Movies</button>
+            <button class="tab-btn" onclick="switchTab('editTab', this)" id="editTabBtn">➕ Add / Edit Movie</button>
+            <button class="tab-btn" onclick="switchTab('catTab', this)" id="catTabBtn">📁 Categories</button>
+        </div>
+
+        <div class="content">
+            <!-- TAB 1: ALL MOVIES -->
+            <div class="tab-panel active" id="listTab">
+                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;">
+                    <input type="text" id="searchAdmin" placeholder="Search movie or category..." oninput="renderMovieList()" style="flex:1; min-width:200px; background:#1c1c1c; border:1px solid #363636; color:#fff; padding:9px 12px; border-radius:5px;">
+                    <button type="button" class="btn-primary" onclick="openAddMovieForm()">+ Add New Movie</button>
+                </div>
+                <div class="movie-list" id="movieList"></div>
+            </div>
+
+            <!-- TAB 2: ADD / EDIT MOVIE -->
+            <div class="tab-panel" id="editTab">
+                <form id="movieForm" onsubmit="handleSaveMovie(event)">
+                    <input type="hidden" id="movieDbKey">
+                    <h3 id="formTitle" style="margin-bottom:14px; color:#e53935;">Add New Movie</h3>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Movie / Series Title *</label>
+                            <input type="text" id="title" required placeholder="e.g., Jailer 2 2026 Hindi Dual Audio [WEB DL]">
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select id="category" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Year</label>
+                            <input type="text" id="year" value="2026">
+                        </div>
+                        <div class="form-group">
+                            <label>Language</label>
+                            <input type="text" id="language" value="Hindi, English">
+                        </div>
+                        <div class="form-group">
+                            <label>Quality Tag</label>
+                            <input type="text" id="quality" value="WEB-DL">
+                        </div>
+                        <div class="form-group">
+                            <label>Rating</label>
+                            <input type="text" id="rating" value="8.0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Poster Image URL *</label>
+                        <input type="url" id="image" required placeholder="https://...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Screenshots (কমা দিয়ে একাধিক লিংক দিন)</label>
+                        <textarea id="screenshots" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label>Download Qualities, Size & Links</label>
+                            <button type="button" class="btn-secondary" onclick="addQualityRow()">+ Add Quality</button>
+                        </div>
+                        <div id="qualitiesContainer"></div>
+                    </div>
+
+                    <div class="checkbox-row">
+                        <label><input type="checkbox" id="isLatest" checked> Latest (Slider & NEW badge)</label>
+                        <label><input type="checkbox" id="is18Plus"> 18+ Content</label>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="submit" class="btn-primary">💾 Save Movie</button>
+                        <button type="button" class="btn-secondary" onclick="openAddMovieForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 3: CATEGORY MANAGER -->
+            <div class="tab-panel" id="catTab">
+                <h3 style="margin-bottom:12px; color:#e53935;">Add New Category</h3>
+                <form id="categoryForm" onsubmit="handleAddCategory(event)" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+                    <input type="text" id="newCategoryName" required placeholder="e.g., Anime, Dubbed, Web Series..." style="flex:1; min-width:220px; background:#1c1c1c; border:1px solid #363636; color:#fff; padding:10px 12px; border-radius:5px;">
+                    <button type="submit" class="btn-primary">+ Add Category</button>
+                </form>
+
+                <h3 style="margin-bottom:8px; color:#ccc; font-size:15px;">Existing Categories</h3>
+                <div class="category-list" id="categoryList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script>
+        // ============================================================
+        // 1. FIREBASE CONFIG & INITIALIZATION
+        // ============================================================
+        const FIREBASE_CONFIG = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        firebase.initializeApp(FIREBASE_CONFIG);
+        const auth = firebase.auth();
+        const db = firebase.database();
+        const moviesRef = db.ref("movies");
+        const categoriesRef = db.ref("categories");
+
+        const DEFAULT_CATEGORIES = ["Action", "Horror", "Comedy", "Thriller", "Sci-Fi", "Romance", "Crime", "Fantasy", "Drama"];
+
+        let moviesData = [];
+        let categoriesData = [];
+
+        // ============================================================
+        // 2. AUTHENTICATION FUNCTIONS
+        // ============================================================
+        function initAuthListener() {
+            auth.onAuthStateChanged((user) => {
+                const loginEl = document.getElementById("loginScreen");
+                const dashEl = document.getElementById("adminDashboard");
+
+                if (user) {
+                    loginEl.style.display = "none";
+                    dashEl.classList.add("active");
+                    startRealtimeListeners();
+                } else {
+                    dashEl.classList.remove("active");
+                    loginEl.style.display = "block";
+                }
+            });
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+            const errorEl = document.getElementById("loginError");
+            errorEl.textContent = "";
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (err) {
+                errorEl.textContent = "লগইন ব্যর্থ হয়েছে: " + err.message;
+            }
+        }
+
+        async function handleLogout() {
+            await auth.signOut();
+        }
+
+        // ============================================================
+        // 3. REALTIME DATABASE LISTENERS
+        // ============================================================
+        function startRealtimeListeners() {
+            db.ref(".info/connected").on("value", (snap) => {
+                const badge = document.getElementById("dbStatus");
+                if (snap.val() === true) {
+                    badge.textContent = "Realtime DB Connected";
+                    badge.classList.add("online");
+                } else {
+                    badge.textContent = "DB Disconnected";
+                    badge.classList.remove("online");
+                }
+            });
+
+            categoriesRef.on("value", (snapshot) => {
+                const raw = snapshot.val();
+                if (!raw) {
+                    categoriesData = DEFAULT_CATEGORIES.map((name, index) => ({
+                        dbKey: "default_" + index,
+                        name
+                    }));
+                } else {
+                    categoriesData = Object.keys(raw).map((key) => ({
+                        dbKey: key,
+                        name: typeof raw[key] === "string" ? raw[key] : raw[key].name
+                    })).filter(c => Boolean(c.name));
+                }
+                populateCategoryDropdown();
+                renderCategoryList();
+            });
+
+            moviesRef.on("value", (snapshot) => {
+                const raw = snapshot.val();
+                moviesData = raw
+                    ? Object.keys(raw).map((key) => ({ dbKey: key, ...raw[key] })).sort((a, b) => (b.id || 0) - (a.id || 0))
+                    : [];
+                renderMovieList();
+            });
+        }
+
+        // ============================================================
+        // 4. CATEGORY FUNCTIONS
+        // ============================================================
+        async function handleAddCategory(event) {
+            event.preventDefault();
+            const input = document.getElementById("newCategoryName");
+            const name = input.value.trim();
+            if (!name) return;
+
+            const exists = categoriesData.some(c => c.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                alert("এই ক্যাটাগরিটি ইতিমধ্যে রয়েছে।");
+                return;
+            }
+
+            try {
+                // প্রথমবার ডিফল্ট ক্যাটাগরিগুলো DB-তে সিড করা (যদি খালি থাকে)
+                const snap = await categoriesRef.once("value");
+                if (!snap.val()) {
+                    for (const defName of DEFAULT_CATEGORIES) {
+                        await categoriesRef.push({ name: defName });
+                    }
+                }
+                await categoriesRef.push({ name });
+                input.value = "";
+                alert("নতুন ক্যাটাগরি যুক্ত হয়েছে!");
+            } catch (err) {
+                alert("ক্যাটাগরি সেভ করতে সমস্যা হয়েছে: " + err.message);
+            }
+        }
+
+        async function deleteCategory(dbKey, name) {
+            if (dbKey.startsWith("default_")) {
+                alert("ডিফল্ট ক্যাটাগরি ডিলিট করতে চাইলে আগে একটি কাস্টম ক্যাটাগরি যুক্ত করে DB সিঙ্ক করুন।");
+                return;
+            }
+            if (!confirm(`"${name}" ক্যাটাগরিটি ডিলিট করতে চান?`)) return;
+
+            try {
+                await categoriesRef.child(dbKey).remove();
+            } catch (err) {
+                alert("ডিলিট ব্যর্থ হয়েছে: " + err.message);
+            }
+        }
+
+        function populateCategoryDropdown() {
+            const select = document.getElementById("category");
+            const currentVal = select.value;
+            select.innerHTML = categoriesData
+                .map(c => `<option value="${c.name}">${c.name}</option>`)
+                .join("");
+            if (currentVal && categoriesData.some(c => c.name === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function renderCategoryList() {
+            const container = document.getElementById("categoryList");
+            if (!categoriesData.length) {
+                container.innerHTML = '<p style="color:#888;">No categories found.</p>';
+                return;
+            }
+
+            container.innerHTML = categoriesData.map(c => `
+                <div class="category-item">
+                    <span style="font-weight:700; font-size:14px;">📁 ${c.name}</span>
+                    <button type="button" class="btn-danger" onclick="deleteCategory('${c.dbKey}', '${c.name.replace(/'/g, "\\'")}')">Delete</button>
+                </div>
+            `).join("");
+        }
+
+        // ============================================================
+        // 5. MOVIE FORM & QUALITY ROW FUNCTIONS
+        // ============================================================
+        function addQualityRow(label = "", size = "", url = "") {
+            const row = document.createElement("div");
+            row.className = "quality-row";
+            row.innerHTML = `
+                <input type="text" class="q-label" placeholder="Quality (e.g. 720P)" value="${label}">
+                <input type="text" class="q-size" placeholder="Size (e.g. 1.1GB)" value="${size}">
+                <input type="text" class="q-url" placeholder="Download Link" value="${url}">
+                <button type="button" class="btn-danger" onclick="this.parentElement.remove()">×</button>
+            `;
+            document.getElementById("qualitiesContainer").appendChild(row);
+        }
+
+        function collectQualitiesFromForm() {
+            const list = [];
+            document.querySelectorAll("#qualitiesContainer .quality-row").forEach((row) => {
+                const label = row.querySelector(".q-label").value.trim();
+                const size = row.querySelector(".q-size").value.trim();
+                const url = row.querySelector(".q-url").value.trim() || "#";
+                if (label) {
+                    list.push({ label, size: size || "1GB", url });
+                }
+            });
+            return list.length ? list : [{ label: "720P", size: "1.1GB", url: "#" }];
+        }
+
+        function openAddMovieForm() {
+            document.getElementById("movieForm").reset();
+            document.getElementById("movieDbKey").value = "";
+            document.getElementById("formTitle").textContent = "Add New Movie";
+            document.getElementById("isLatest").checked = true;
+            document.getElementById("qualitiesContainer").innerHTML = "";
+            addQualityRow("480P", "400MB", "#");
+            addQualityRow("720P", "1.1GB", "#");
+            addQualityRow("1080P", "2.4GB", "#");
+            switchTab("editTab", document.getElementById("editTabBtn"));
+        }
+
+        function editMovie(dbKey) {
+            const m = moviesData.find(item => item.dbKey === dbKey);
+            if (!m) return;
+
+            document.getElementById("movieDbKey").value = m.dbKey;
+            document.getElementById("formTitle").textContent = "Edit Movie";
+            document.getElementById("title").value = m.title || "";
+            document.getElementById("category").value = m.category || (categoriesData[0]?.name || "Action");
+            document.getElementById("year").value = m.year || "2026";
+            document.getElementById("language").value = m.language || "Hindi, English";
+            document.getElementById("quality").value = m.quality || "WEB-DL";
+            document.getElementById("rating").value = m.rating || "8.0";
+            document.getElementById("image").value = m.image || "";
+            document.getElementById("screenshots").value = (m.screenshots || []).join(", ");
+            document.getElementById("isLatest").checked = Boolean(m.isLatest);
+            document.getElementById("is18Plus").checked = Boolean(m.is18Plus);
+
+            const qContainer = document.getElementById("qualitiesContainer");
+            qContainer.innerHTML = "";
+            (m.qualities || []).forEach(q => addQualityRow(q.label, q.size, q.url || "#"));
+
+            switchTab("editTab", document.getElementById("editTabBtn"));
+        }
+
+        async function handleSaveMovie(event) {
+            event.preventDefault();
+            const existingKey = document.getElementById("movieDbKey").value;
+            const imgUrl = document.getElementById("image").value.trim();
+
+            const screenshots = document.getElementById("screenshots").value
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const payload = {
+                id: Date.now(),
+                title: document.getElementById("title").value.trim(),
+                category: document.getElementById("category").value,
+                year: document.getElementById("year").value.trim() || "2026",
+                language: document.getElementById("language").value.trim() || "Hindi, English",
+                quality: document.getElementById("quality").value.trim() || "WEB-DL",
+                rating: document.getElementById("rating").value.trim() || "8.0",
+                image: imgUrl,
+                screenshots: screenshots.length ? screenshots : [imgUrl],
+                qualities: collectQualitiesFromForm(),
+                isLatest: document.getElementById("isLatest").checked,
+                is18Plus: document.getElementById("is18Plus").checked
+            };
+
+            try {
+                if (existingKey) {
+                    await moviesRef.child(existingKey).update(payload);
+                    alert("মুভি আপডেট হয়েছে!");
+                } else {
+                    await moviesRef.push(payload);
+                    alert("নতুন মুভি ডাটাবেসে যুক্ত হয়েছে!");
+                }
+                switchTab("listTab", document.querySelector(".tab-btn"));
+            } catch (err) {
+                alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
+            }
+        }
+
+        async function deleteMovie(dbKey) {
+            if (!confirm("মুভিটি স্থায়ীভাবে ডিলিট করতে চান?")) return;
+            try {
+                await moviesRef.child(dbKey).remove();
+            } catch (err) {
+                alert("ডিলিট করতে সমস্যা হয়েছে: " + err.message);
+            }
+        }
+
+        // ============================================================
+        // 6. UI RENDER & TAB FUNCTIONS
+        // ============================================================
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(tabId).classList.add("active");
+            if (btnEl) btnEl.classList.add("active");
+        }
+
+        function renderMovieList() {
+            const q = (document.getElementById("searchAdmin").value || "").toLowerCase().trim();
+            const container = document.getElementById("movieList");
+
+            const filtered = moviesData.filter(m =>
+                (m.title || "").toLowerCase().includes(q) ||
+                (m.category || "").toLowerCase().includes(q)
+            );
+
+            if (!filtered.length) {
+                container.innerHTML = '<p style="color:#888; padding:12px;">No movies found.</p>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => `
+                <div class="movie-item">
+                    <div class="movie-info">
+                        <img src="${m.image}" alt="${m.title}">
+                        <div>
+                            <div style="font-weight:700; font-size:14px;">${m.title}</div>
+                            <div style="font-size:12px; color:#aaa;">
+                                ${m.category} • ${m.year || ""} • ⭐ ${m.rating || ""}
+                                ${m.isLatest ? ' • <span style="color:#4ade80;">NEW</span>' : ''}
+                                ${m.is18Plus ? ' • <span style="color:#f87171;">18+</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-secondary" onclick="editMovie('${m.dbKey}')">✏️ Edit</button>
+                        <button type="button" class="btn-danger" onclick="deleteMovie('${m.dbKey}')">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ============================================================
+        // 7. INIT
+        // ============================================================
+        window.onload = function () {
+            addQualityRow("480P", "400MB", "#");
+            addQualityRow("720P", "1.1GB", "#");
+            addQualityRow("1080P", "2.4GB", "#");
+            populateCategoryDropdown();
+            initAuthListener();
+        };
+    </script>
+</body>
+</html>
